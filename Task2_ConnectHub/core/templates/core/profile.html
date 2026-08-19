@@ -1,0 +1,134 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- Next-Level Profile Header -->
+    <div class="bg-dark_card rounded-2xl shadow-xl border border-dark_border overflow-hidden">
+        <!-- Cover Photo -->
+        <div class="h-40 bg-gradient-to-r from-primary via-purple-600 to-pink-500 relative">
+            <div class="absolute inset-0 bg-black/20"></div>
+        </div>
+        
+        <div class="px-6 pb-6 relative">
+            <div class="flex justify-between items-end -mt-16 mb-4">
+                <!-- Avatar -->
+                <div class="w-32 h-32 bg-dark_bg rounded-full p-1.5 shadow-xl relative z-10">
+                    <div class="w-full h-full bg-slate-800 text-white rounded-full flex items-center justify-center text-5xl font-black border border-dark_border overflow-hidden">
+                        {% if user_prof.profile.avatar %}
+                        <img src="{{ user_prof.profile.avatar.url }}" class="w-full h-full object-cover">
+                        {% else %}
+                        {{ user_prof.username|make_list|first|upper }}
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Action Button -->
+                <div class="mb-2 flex items-center gap-3">
+                    {% if user != user_prof %}
+                        <form action="{% url 'toggle_follow' user_prof.username %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="font-bold px-6 py-2 rounded-full transition-all shadow-lg hover:-translate-y-0.5 {% if is_following %}bg-dark_bg hover:bg-red-500/10 text-red-500 border border-red-500/50{% else %}bg-white text-black hover:bg-slate-200{% endif %}">
+                                {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                            </button>
+                        </form>
+                        <a href="{% url 'chat_view' user_prof.username %}" class="bg-primary hover:bg-primary_hover text-white font-bold px-6 py-2 rounded-full transition-all shadow-lg hover:-translate-y-0.5">
+                            Message
+                        </a>
+                    {% else %}
+                        <a href="{% url 'edit_profile' %}" class="bg-dark_bg hover:bg-slate-800 text-white font-bold px-6 py-2 rounded-full transition-all border border-dark_border shadow-lg">Edit Profile</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <h2 class="text-3xl font-black text-white">{{ user_prof.username }}</h2>
+            <p class="text-slate-400 mt-2 text-[15px] leading-relaxed max-w-xl">{{ user_prof.profile.bio|default:"No bio yet. Mysterious." }}</p>
+            
+            <div class="flex gap-8 mt-6 pt-6 border-t border-dark_border/50 text-sm">
+                <div class="flex flex-col"><strong class="text-white text-xl">{{ posts.count }}</strong> <span class="text-slate-500 font-medium">Posts</span></div>
+                <div class="flex flex-col"><strong class="text-white text-xl">{{ followers_count }}</strong> <span class="text-slate-500 font-medium">Followers</span></div>
+                <div class="flex flex-col"><strong class="text-white text-xl">{{ following_count }}</strong> <span class="text-slate-500 font-medium">Following</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex items-center gap-8 py-2 mt-4 border-b border-dark_border">
+        <button onclick="document.getElementById('feed-tab').classList.remove('hidden'); document.getElementById('saved-tab').classList.add('hidden'); this.classList.add('border-primary','text-white'); this.classList.remove('border-transparent','text-slate-500'); document.getElementById('btn-saved').classList.add('border-transparent','text-slate-500'); document.getElementById('btn-saved').classList.remove('border-primary','text-white');" class="text-sm font-bold uppercase tracking-widest border-b-2 border-primary pb-3 text-white transition-colors" id="btn-feed"><i class="fa-solid fa-table-cells mr-2"></i>Posts</button>
+        
+        {% if user == user_prof %}
+        <button onclick="document.getElementById('saved-tab').classList.remove('hidden'); document.getElementById('feed-tab').classList.add('hidden'); this.classList.add('border-primary','text-white'); this.classList.remove('border-transparent','text-slate-500'); document.getElementById('btn-feed').classList.add('border-transparent','text-slate-500'); document.getElementById('btn-feed').classList.remove('border-primary','text-white');" class="text-sm font-bold text-slate-500 uppercase tracking-widest border-b-2 border-transparent pb-3 hover:text-white transition-colors" id="btn-saved"><i class="fa-regular fa-bookmark mr-2"></i>Saved</button>
+        {% endif %}
+    </div>
+
+    <!-- User's Feed -->
+    <div id="feed-tab" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for post in posts %}
+            <div class="bg-dark_card rounded-2xl shadow-lg border border-dark_border overflow-hidden group relative">
+                <!-- Media Content -->
+                {% if post.image %}
+                <div class="w-full bg-black aspect-square">
+                    <img src="{{ post.image.url }}" alt="Post image" class="w-full h-full object-cover">
+                </div>
+                {% elif post.video %}
+                <div class="w-full bg-black aspect-square">
+                    <video src="{{ post.video.url }}" class="w-full h-full object-cover"></video>
+                </div>
+                {% else %}
+                <div class="w-full bg-dark_bg aspect-square flex items-center justify-center p-6 text-center">
+                    <p class="text-slate-300 text-lg font-medium">{{ post.formatted_content }}</p>
+                </div>
+                {% endif %}
+                
+                <a href="{% url 'post_detail' post.id %}" class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-4 text-white">
+                    <div class="flex gap-6 font-bold text-lg">
+                        <span><i class="fa-solid fa-heart mr-2"></i>{{ post.likes.count }}</span>
+                        <span><i class="fa-solid fa-comment mr-2"></i>{{ post.comments.count }}</span>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="md:col-span-2 bg-dark_card rounded-2xl shadow-lg p-12 text-center border border-dark_border text-slate-500">
+                <i class="fa-solid fa-camera text-5xl mb-4 text-slate-600"></i>
+                <p class="text-lg font-medium text-slate-400">No Posts Yet</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Saved Posts Tab -->
+    {% if user == user_prof %}
+    <div id="saved-tab" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for post in saved_posts %}
+            <div class="bg-dark_card rounded-2xl shadow-lg border border-dark_border overflow-hidden group relative">
+                {% if post.image %}
+                <div class="w-full bg-black aspect-square">
+                    <img src="{{ post.image.url }}" alt="Post image" class="w-full h-full object-cover">
+                </div>
+                {% elif post.video %}
+                <div class="w-full bg-black aspect-square">
+                    <video src="{{ post.video.url }}" class="w-full h-full object-cover"></video>
+                </div>
+                {% else %}
+                <div class="w-full bg-dark_bg aspect-square flex items-center justify-center p-6 text-center">
+                    <p class="text-slate-300 text-lg font-medium">{{ post.formatted_content }}</p>
+                </div>
+                {% endif %}
+                
+                <a href="{% url 'post_detail' post.id %}" class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-4 text-white">
+                    <div class="flex gap-6 font-bold text-lg">
+                        <span><i class="fa-solid fa-heart mr-2"></i>{{ post.likes.count }}</span>
+                        <span><i class="fa-solid fa-comment mr-2"></i>{{ post.comments.count }}</span>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="md:col-span-2 bg-dark_card rounded-2xl shadow-lg p-12 text-center border border-dark_border text-slate-500">
+                <i class="fa-regular fa-bookmark text-5xl mb-4 text-slate-600"></i>
+                <p class="text-lg font-medium text-slate-400">No Saved Posts</p>
+                <p class="text-sm mt-2">When you save a post, it will appear here.</p>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

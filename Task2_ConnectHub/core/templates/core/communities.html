@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-users-rectangle text-3xl text-primary"></i>
+            <h2 class="text-3xl font-black text-white">Communities</h2>
+        </div>
+        <a href="{% url 'create_community' %}" class="bg-primary hover:bg-primary_hover text-white font-bold px-4 py-2 rounded-full transition-colors">
+            <i class="fa-solid fa-plus mr-1"></i> New Group
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for comm in communities %}
+        <a href="{% url 'community_detail' comm.id %}" class="bg-dark_card rounded-2xl shadow-lg border border-dark_border p-5 flex items-center gap-5 hover:border-primary transition-colors group">
+            <div class="w-20 h-20 rounded-xl bg-slate-700 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                {% if comm.image %}
+                <img src="{{ comm.image.url }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform">
+                {% else %}
+                <i class="fa-solid fa-users text-3xl text-slate-400"></i>
+                {% endif %}
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-white mb-1 group-hover:text-primary transition-colors">{{ comm.name }}</h3>
+                <p class="text-sm text-slate-400 mb-2 line-clamp-2">{{ comm.description }}</p>
+                <div class="flex items-center gap-4 text-xs font-bold text-slate-500">
+                    <span><i class="fa-solid fa-user mr-1"></i> {{ comm.members.count }} Members</span>
+                    <span><i class="fa-solid fa-file-lines mr-1"></i> {{ comm.posts.count }} Posts</span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="col-span-full py-16 text-center text-slate-500 bg-dark_card rounded-2xl border border-dark_border">
+            <i class="fa-solid fa-users-slash text-5xl mb-4"></i>
+            <p class="text-lg font-medium text-slate-300">No communities found</p>
+            <p>Start a new community and invite others!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

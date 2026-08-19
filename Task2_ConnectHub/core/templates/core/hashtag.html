@@ -1,0 +1,109 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-8">
+    <div class="bg-dark_card rounded-2xl shadow-lg p-8 border border-dark_border text-center">
+        <div class="w-20 h-20 bg-gradient-to-tr from-primary to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
+            <i class="fa-solid fa-hashtag text-4xl text-white"></i>
+        </div>
+        <h2 class="text-3xl font-black text-white">#{{ hashtag }}</h2>
+        <p class="text-slate-400 mt-2">{{ posts.count }} posts found</p>
+    </div>
+
+    <!-- Posts Feed -->
+    <div class="space-y-8 pb-10">
+        {% for post in posts %}
+            <div class="bg-dark_card rounded-2xl shadow-lg border border-dark_border overflow-hidden">
+                <!-- Post Header -->
+                <div class="flex justify-between items-center p-4">
+                    <a href="{% url 'profile' post.user.username %}" class="flex items-center gap-3 group">
+                        <div class="w-10 h-10 bg-slate-700 text-slate-300 rounded-full flex items-center justify-center font-bold shadow-sm group-hover:ring-2 group-hover:ring-primary transition-all overflow-hidden">
+                            {% if post.user.profile.avatar %}
+                            <img src="{{ post.user.profile.avatar.url }}" class="w-full h-full object-cover">
+                            {% else %}
+                            {{ post.user.username|make_list|first|upper }}
+                            {% endif %}
+                        </div>
+                        <h4 class="font-bold text-white group-hover:text-primary transition-colors text-sm">{{ post.user.username }}</h4>
+                    </a>
+                </div>
+                
+                <!-- Media Content -->
+                {% if post.image %}
+                <div class="w-full bg-black">
+                    <img src="{{ post.image.url }}" alt="Post image" class="w-full max-h-[500px] object-contain">
+                </div>
+                {% elif post.video %}
+                <div class="w-full bg-black">
+                    <video src="{{ post.video.url }}" controls class="w-full aspect-video bg-black object-contain"></video>
+                </div>
+                {% endif %}
+                
+                <!-- Action Bar -->
+                <div class="p-4 pb-2 flex justify-between items-center">
+                    <div class="flex gap-4 items-center">
+                        <form action="{% url 'toggle_like' post.id %}" method="POST" class="like-form m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="transition-colors {% if post.is_liked %}text-pink-500 hover:text-pink-400{% else %}text-white hover:text-slate-300{% endif %}">
+                                <i class="fa-{% if post.is_liked %}solid{% else %}regular{% endif %} fa-heart text-2xl transition-transform hover:scale-110"></i>
+                            </button>
+                        </form>
+                        <a href="{% url 'post_detail' post.id %}" class="text-white hover:text-slate-300 transition-transform hover:scale-110">
+                            <i class="fa-regular fa-comment text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Likes & Caption -->
+                <div class="px-4 pb-4">
+                    <p class="font-bold text-white text-sm mb-1"><span class="like-count">{{ post.likes.count }}</span> likes</p>
+                    {% if post.content %}
+                    <p class="text-slate-200 text-sm leading-relaxed"><a href="{% url 'profile' post.user.username %}" class="font-bold text-white hover:underline mr-1">{{ post.user.username }}</a>{{ post.formatted_content }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="bg-dark_card rounded-2xl p-10 text-center border border-dark_border shadow-lg">
+                <h3 class="text-xl font-bold text-white mb-2">No Posts Yet</h3>
+                <p class="text-slate-400">Be the first to post using #{{ hashtag }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.like-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button');
+            const heartIcon = btn.querySelector('i');
+            const card = form.closest('.bg-dark_card');
+            const countSpan = card ? card.querySelector('.like-count') : null;
+            
+            heartIcon.classList.add('scale-125');
+            setTimeout(() => heartIcon.classList.remove('scale-125'), 150);
+
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Accept': 'application/json',
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                const iconClass = data.is_liked ? 'solid' : 'regular';
+                btn.innerHTML = `<i class="fa-${iconClass} fa-heart text-2xl transition-transform hover:scale-110"></i>`;
+                
+                if(data.is_liked) {
+                    btn.className = "transition-colors text-pink-500 hover:text-pink-400";
+                } else {
+                    btn.className = "transition-colors text-white hover:text-slate-300";
+                }
+                
+                if(countSpan) countSpan.textContent = data.likes_count;
+            });
+        });
+    });
+</script>
+{% endblock %}

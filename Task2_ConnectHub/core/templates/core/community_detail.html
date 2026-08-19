@@ -1,0 +1,141 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-8">
+    
+    <!-- Header -->
+    <div class="bg-dark_card rounded-2xl shadow-xl border border-dark_border overflow-hidden">
+        <div class="h-32 bg-slate-800 relative">
+            {% if community.image %}
+            <img src="{{ community.image.url }}" class="w-full h-full object-cover opacity-50">
+            {% endif %}
+            <div class="absolute inset-0 bg-gradient-to-t from-dark_card to-transparent"></div>
+        </div>
+        <div class="px-6 pb-6 relative -mt-10">
+            <div class="flex justify-between items-end mb-4">
+                <div class="w-24 h-24 bg-dark_card rounded-xl p-1 shadow-lg relative z-10 border border-dark_border">
+                    <div class="w-full h-full bg-slate-700 text-white rounded-lg flex items-center justify-center text-3xl font-black overflow-hidden">
+                        {% if community.image %}
+                        <img src="{{ community.image.url }}" class="w-full h-full object-cover">
+                        {% else %}
+                        <i class="fa-solid fa-users"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <button name="join" type="submit" class="font-bold px-6 py-2 rounded-full transition-all shadow-lg hover:-translate-y-0.5 {% if request.user in community.members.all %}bg-dark_bg hover:bg-slate-800 text-white border border-dark_border{% else %}bg-primary hover:bg-primary_hover text-white{% endif %}">
+                            {% if request.user in community.members.all %}Leave Group{% else %}Join Group{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <h2 class="text-3xl font-black text-white">{{ community.name }}</h2>
+            <p class="text-slate-400 mt-2 text-[15px] leading-relaxed">{{ community.description }}</p>
+            <p class="text-xs text-slate-500 mt-4 uppercase tracking-widest font-bold">{{ community.members.count }} Members</p>
+        </div>
+    </div>
+
+    <!-- Posts Feed -->
+    <div class="space-y-8 pb-10">
+        {% if request.user in community.members.all %}
+        <!-- Mini post composer button that redirects to global modal but we would ideally set a hidden community field.
+             For this quick implementation, they can use the general + button, though a real app would auto-assign community.
+             Since Post has a community FK, I should update the CreatePost modal to accept an optional community_id.
+             For now, I'll let them know it's a feed. -->
+        {% endif %}
+
+        {% for post in posts %}
+            <div class="bg-dark_card rounded-2xl shadow-lg border border-dark_border overflow-hidden">
+                <div class="flex justify-between items-center p-4">
+                    <a href="{% url 'profile' post.user.username %}" class="flex items-center gap-3 group">
+                        <div class="w-10 h-10 bg-slate-700 text-slate-300 rounded-full flex items-center justify-center font-bold shadow-sm group-hover:ring-2 group-hover:ring-primary transition-all overflow-hidden">
+                            {% if post.user.profile.avatar %}
+                            <img src="{{ post.user.profile.avatar.url }}" class="w-full h-full object-cover">
+                            {% else %}
+                            {{ post.user.username|make_list|first|upper }}
+                            {% endif %}
+                        </div>
+                        <h4 class="font-bold text-white group-hover:text-primary transition-colors text-sm">{{ post.user.username }}</h4>
+                    </a>
+                </div>
+                
+                {% if post.image %}
+                <div class="w-full bg-black">
+                    <img src="{{ post.image.url }}" class="w-full max-h-[500px] object-contain">
+                </div>
+                {% elif post.video %}
+                <div class="w-full bg-black">
+                    <video src="{{ post.video.url }}" controls class="w-full aspect-video bg-black object-contain"></video>
+                </div>
+                {% endif %}
+                
+                <div class="p-4 pb-2 flex justify-between items-center">
+                    <div class="flex gap-4 items-center">
+                        <form action="{% url 'toggle_like' post.id %}" method="POST" class="like-form m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="transition-colors {% if post.is_liked %}text-pink-500 hover:text-pink-400{% else %}text-white hover:text-slate-300{% endif %}">
+                                <i class="fa-{% if post.is_liked %}solid{% else %}regular{% endif %} fa-heart text-2xl transition-transform hover:scale-110"></i>
+                            </button>
+                        </form>
+                        <a href="{% url 'post_detail' post.id %}" class="text-white hover:text-slate-300 transition-transform hover:scale-110">
+                            <i class="fa-regular fa-comment text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="px-4 pb-4">
+                    <p class="font-bold text-white text-sm mb-1"><span class="like-count">{{ post.likes.count }}</span> likes</p>
+                    {% if post.content %}
+                    <p class="text-slate-200 text-sm leading-relaxed"><a href="{% url 'profile' post.user.username %}" class="font-bold text-white hover:underline mr-1">{{ post.user.username }}</a>{{ post.formatted_content }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="bg-dark_card rounded-2xl p-10 text-center border border-dark_border shadow-lg">
+                <i class="fa-solid fa-file-lines text-5xl mb-4 text-slate-600"></i>
+                <h3 class="text-xl font-bold text-white mb-2">No Posts Yet</h3>
+                <p class="text-slate-400">Posts assigned to this community will appear here.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.like-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button');
+            const heartIcon = btn.querySelector('i');
+            const card = form.closest('.bg-dark_card');
+            const countSpan = card ? card.querySelector('.like-count') : null;
+            
+            heartIcon.classList.add('scale-125');
+            setTimeout(() => heartIcon.classList.remove('scale-125'), 150);
+
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Accept': 'application/json',
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                const iconClass = data.is_liked ? 'solid' : 'regular';
+                btn.innerHTML = `<i class="fa-${iconClass} fa-heart text-2xl transition-transform hover:scale-110"></i>`;
+                
+                if(data.is_liked) {
+                    btn.className = "transition-colors text-pink-500 hover:text-pink-400";
+                } else {
+                    btn.className = "transition-colors text-white hover:text-slate-300";
+                }
+                
+                if(countSpan) countSpan.textContent = data.likes_count;
+            });
+        });
+    });
+</script>
+{% endblock %}

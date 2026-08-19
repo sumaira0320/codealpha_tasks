@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectHub - Dark Mode</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8b5cf6', // violet-500
+                        primary_hover: '#7c3aed', // violet-600
+                        dark_bg: '#0f172a', // slate-900
+                        dark_card: '#1e293b', // slate-800
+                        dark_border: '#334155', // slate-700
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for dark theme */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-dark_bg text-slate-300 font-sans antialiased selection:bg-primary selection:text-white">
+    
+    <!-- Next-Level Glassmorphism Navbar -->
+    <nav class="bg-dark_bg/80 backdrop-blur-lg border-b border-dark_border sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="{% url 'home' %}" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-500 flex items-center gap-2 tracking-tight">
+                        <i class="fa-solid fa-bolt"></i> ConnectHub
+                    </a>
+                </div>
+                <!-- Navigation & Search -->
+                <div class="flex items-center space-x-6">
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'search_users' %}" method="GET" class="hidden md:block relative mr-2">
+                            <input type="text" name="q" placeholder="Find people..." class="bg-dark_card border border-dark_border rounded-full px-5 py-2 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-transparent outline-none w-64 transition-all">
+                            <button type="submit" class="absolute right-4 top-2 text-slate-400 hover:text-primary transition-colors"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </form>
+                        
+                        <a href="{% url 'home' %}" class="text-slate-400 hover:text-white transition-colors" title="Home"><i class="fa-solid fa-house text-xl"></i></a>
+                        
+                        <a href="{% url 'communities' %}" class="hidden md:block text-slate-400 hover:text-white transition-colors" title="Communities"><i class="fa-solid fa-users text-2xl"></i></a>
+                        
+                        <a href="{% url 'marketplace' %}" class="hidden md:block text-slate-400 hover:text-white transition-colors" title="Marketplace"><i class="fa-solid fa-shop text-2xl"></i></a>
+                        
+                        <a href="{% url 'inbox' %}" class="hidden md:block text-slate-400 hover:text-white transition-colors relative" title="Messages">
+                            <i class="fa-brands fa-facebook-messenger text-xl"></i>
+                        </a>
+                        
+                        <!-- Create Post (+) Icon -->
+                        <button onclick="document.getElementById('createPostModal').classList.remove('hidden')" class="hidden md:block text-slate-400 hover:text-white transition-colors" title="Create Post">
+                            <i class="fa-regular fa-square-plus text-2xl"></i>
+                        </button>
+                        
+                        <a href="{% url 'notifications' %}" class="text-slate-400 hover:text-white transition-colors relative" title="Notifications">
+                            <i class="fa-solid fa-bell text-xl"></i>
+                            {% if user.profile.unread_notifications_count > 0 %}
+                            <span class="absolute -top-1 -right-2 bg-pink-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-lg shadow-pink-500/50">{{ user.profile.unread_notifications_count }}</span>
+                            {% endif %}
+                        </a>
+                        
+                        <a href="{% url 'profile' user.username %}" class="hidden md:flex items-center gap-2 text-slate-300 hover:text-white font-medium transition-colors border border-transparent hover:border-dark_border rounded-full py-1 px-2">
+                            <div class="w-8 h-8 bg-gradient-to-tr from-primary to-pink-500 text-white rounded-full flex items-center justify-center font-bold shadow-md shadow-primary/20 overflow-hidden">
+                                {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" class="w-full h-full object-cover">
+                                {% else %}
+                                {{ user.username|make_list|first|upper }}
+                                {% endif %}
+                            </div>
+                            <span class="hidden sm:inline">{{ user.username }}</span>
+                        </a>
+                        
+                        <a href="{% url 'settings' %}" class="text-slate-400 hover:text-white transition-colors" title="Settings"><i class="fa-solid fa-gear text-xl"></i></a>
+                        
+                        <form action="{% url 'logout' %}" method="post" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors" title="Logout">
+                                <i class="fa-solid fa-right-from-bracket text-xl"></i>
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-slate-300 hover:text-white font-medium transition-colors">Log in</a>
+                        <a href="{% url 'register' %}" class="bg-gradient-to-r from-primary to-primary_hover text-white px-5 py-2 rounded-full font-bold shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all hover:-translate-y-0.5">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-8 mb-16 md:mb-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if user.is_authenticated %}
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full bg-dark_bg/90 backdrop-blur-lg border-t border-dark_border z-50 flex justify-around items-center h-14 pb-safe">
+        <a href="{% url 'home' %}" class="text-slate-400 hover:text-white transition-colors p-2"><i class="fa-solid fa-house text-xl"></i></a>
+        <a href="{% url 'explore' %}" class="text-slate-400 hover:text-white transition-colors p-2"><i class="fa-solid fa-compass text-xl"></i></a>
+        <button onclick="document.getElementById('createPostModal').classList.remove('hidden')" class="text-primary hover:text-primary_hover transition-colors p-2 -mt-6 bg-dark_card rounded-full shadow-lg border border-dark_border w-12 h-12 flex items-center justify-center">
+            <i class="fa-solid fa-plus text-xl"></i>
+        </button>
+        <a href="{% url 'communities' %}" class="text-slate-400 hover:text-white transition-colors p-2"><i class="fa-solid fa-users text-xl"></i></a>
+        <a href="{% url 'inbox' %}" class="text-slate-400 hover:text-white transition-colors p-2"><i class="fa-brands fa-facebook-messenger text-xl"></i></a>
+    </nav>
+    <!-- Global Create Post Modal -->
+    <div id="createPostModal" class="hidden fixed inset-0 bg-dark_bg/90 z-[100] flex items-center justify-center p-4 backdrop-blur-sm transition-all">
+        <div class="bg-dark_card border border-dark_border rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="flex justify-between items-center p-4 border-b border-dark_border">
+                <div class="w-8"></div>
+                <h3 class="font-bold text-white text-lg">Create new post</h3>
+                <button onclick="document.getElementById('createPostModal').classList.add('hidden')" class="w-8 text-right text-slate-400 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            </div>
+            <form action="{% url 'create_post' %}" method="POST" enctype="multipart/form-data" class="p-6">
+                {% csrf_token %}
+                
+                <!-- Media Upload Area -->
+                <div id="upload_area" class="flex flex-col items-center justify-center border-2 border-dashed border-dark_border rounded-2xl p-10 mb-5 hover:border-primary/50 hover:bg-dark_bg/50 transition-colors cursor-pointer group" onclick="document.getElementById('modal_media_input').click()">
+                    <i class="fa-solid fa-photo-film text-5xl text-slate-500 mb-3 group-hover:text-primary transition-colors"></i>
+                    <p class="text-white font-bold text-lg">Select photo or video</p>
+                    <p class="text-sm text-slate-500 mt-1">Tap to open Camera or Gallery</p>
+                </div>
+                
+                <input type="file" name="media" id="modal_media_input" accept="image/*,video/*" class="hidden" onchange="previewMedia(this)">
+                
+                <!-- Media Preview Area -->
+                <div id="media_preview_container" class="hidden mb-5 relative rounded-xl overflow-hidden bg-black border border-dark_border flex items-center justify-center max-h-[300px]">
+                    <img id="image_preview" class="hidden max-h-[300px] object-contain w-full" />
+                    <video id="video_preview" class="hidden aspect-video w-full bg-black object-contain" controls></video>
+                    
+                    <button type="button" class="absolute top-2 right-2 bg-black/80 hover:bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors" onclick="clearMedia(event)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <!-- Caption Textarea -->
+                <div class="flex gap-3 items-start">
+                    <div class="w-8 h-8 bg-gradient-to-tr from-primary to-pink-500 text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0">
+                        {{ user.username|make_list|first|upper }}
+                    </div>
+                    <div class="mb-4">
+                        <select name="community" class="w-full bg-dark_bg text-white px-4 py-2 rounded-xl border border-dark_border focus:border-primary outline-none text-sm appearance-none cursor-pointer">
+                            <option value="">Public Post (No Community)</option>
+                            {% for c in user.joined_communities.all %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <textarea name="content" class="w-full h-32 bg-transparent text-white placeholder-slate-500 text-lg resize-none outline-none" placeholder="What's on your mind?"></textarea>
+                </div>
+                
+                <div class="mt-6">
+                    <button type="submit" class="w-full bg-gradient-to-r from-primary to-primary_hover text-white font-bold py-3.5 rounded-xl transition-all shadow-lg hover:shadow-primary/40 hover:-translate-y-0.5">Share Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function previewMedia(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const type = file.type;
+                
+                document.getElementById('upload_area').classList.add('hidden');
+                document.getElementById('media_preview_container').classList.remove('hidden');
+                
+                const imgPreview = document.getElementById('image_preview');
+                const vidPreview = document.getElementById('video_preview');
+                
+                if (type.startsWith('video/')) {
+                    imgPreview.classList.add('hidden');
+                    vidPreview.classList.remove('hidden');
+                    vidPreview.src = URL.createObjectURL(file);
+                } else {
+                    vidPreview.classList.add('hidden');
+                    imgPreview.classList.remove('hidden');
+                    imgPreview.src = URL.createObjectURL(file);
+                }
+            }
+        }
+        
+        function clearMedia(e) {
+            if(e) e.stopPropagation();
+            document.getElementById('modal_media_input').value = "";
+            document.getElementById('upload_area').classList.remove('hidden');
+            document.getElementById('media_preview_container').classList.add('hidden');
+            document.getElementById('image_preview').src = "";
+            document.getElementById('video_preview').src = "";
+        }
+    </script>
+    {% endif %}
+
+    <!-- AJAX Script for Instant Likes (Only runs if a like-form exists on the page) -->
+    <script>
+        document.querySelectorAll('.like-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const btn = this.querySelector('button');
+                const heartIcon = btn.querySelector('i');
+                const countSpan = btn.querySelector('span');
+                
+                heartIcon.classList.add('scale-125');
+                setTimeout(() => heartIcon.classList.remove('scale-125'), 150);
+
+                fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'Accept': 'application/json',
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    const iconClass = data.is_liked ? 'solid' : 'regular';
+                    btn.innerHTML = `<i class="fa-${iconClass} fa-heart text-lg transition-transform duration-200"></i> <span class="ml-1">${data.likes_count}</span>`;
+                    
+                    if(data.is_liked) {
+                        btn.className = "flex items-center text-sm font-bold transition-colors text-pink-500 hover:text-pink-400";
+                    } else {
+                        btn.className = "flex items-center text-sm font-medium transition-colors text-slate-400 hover:text-pink-500";
+                    }
+                });
+            });
+        });
+    </script>
+    <script>
+        document.querySelectorAll('.save-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const btn = this.querySelector('button');
+                const bookmarkIcon = btn.querySelector('i');
+                
+                bookmarkIcon.classList.add('scale-125');
+                setTimeout(() => bookmarkIcon.classList.remove('scale-125'), 150);
+
+                fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'Accept': 'application/json',
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    const iconClass = data.is_saved ? 'solid' : 'regular';
+                    btn.innerHTML = `<i class="fa-${iconClass} fa-bookmark text-2xl transition-transform hover:scale-110"></i>`;
+                    
+                    if(data.is_saved) {
+                        btn.className = "transition-colors text-primary hover:text-primary_hover";
+                    } else {
+                        btn.className = "transition-colors text-white hover:text-slate-300";
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-12 relative">
+    <div class="absolute -inset-1 bg-gradient-to-r from-primary to-pink-600 rounded-3xl blur opacity-25"></div>
+    <div class="relative bg-dark_card rounded-3xl shadow-2xl p-10 border border-dark_border">
+        <div class="text-center mb-10">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-dark_bg border border-dark_border mb-4 text-primary text-2xl shadow-lg">
+                <i class="fa-solid fa-user-astronaut"></i>
+            </div>
+            <h2 class="text-3xl font-black text-white">Join ConnectHub</h2>
+            <p class="text-slate-400 mt-2">Enter the universe and connect with friends.</p>
+        </div>
+        
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <p class="text-pink-500 text-xs mt-1.5">{{ field.errors|striptags }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <style>
+                form input { width: 100%; background-color: #0f172a; border: 1px solid #334155; border-radius: 0.75rem; padding: 1rem; color: #f8fafc; outline: none; transition: all 0.2s; }
+                form input:focus { border-color: #8b5cf6; box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2); }
+            </style>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-primary to-primary_hover hover:to-pink-600 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-lg hover:shadow-primary/40 hover:-translate-y-0.5 mt-2">
+                Create Account
+            </button>
+        </form>
+        
+        <div class="text-center mt-8 pt-8 border-t border-dark_border/50">
+            <p class="text-slate-400">Already have an account? <a href="{% url 'login' %}" class="text-primary font-bold hover:text-pink-400 transition-colors">Log in here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

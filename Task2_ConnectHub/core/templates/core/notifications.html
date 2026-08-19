@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <div class="flex items-center gap-3 mb-6 border-b border-dark_border pb-4">
+        <i class="fa-solid fa-bell text-2xl text-primary"></i>
+        <h2 class="text-2xl font-bold text-white">Notifications</h2>
+    </div>
+    
+    <div class="space-y-4">
+        {% for notif in notifications %}
+        <div class="bg-dark_card rounded-2xl p-5 border transition-all {% if not notif.is_read %}border-primary/50 shadow-[0_0_15px_rgba(139,92,246,0.15)]{% else %}border-dark_border{% endif %} flex gap-4 items-center">
+            
+            <a href="{% url 'profile' notif.sender.username %}" class="w-12 h-12 bg-slate-700 text-slate-300 rounded-full flex items-center justify-center font-bold flex-shrink-0 relative">
+                {{ notif.sender.username|make_list|first|upper }}
+                <!-- Small indicator icon -->
+                <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-white
+                    {% if notif.notification_type == 'like' %}bg-pink-500
+                    {% elif notif.notification_type == 'comment' %}bg-blue-500
+                    {% elif notif.notification_type == 'follow' %}bg-green-500{% endif %}">
+                    <i class="fa-solid 
+                        {% if notif.notification_type == 'like' %}fa-heart
+                        {% elif notif.notification_type == 'comment' %}fa-comment
+                        {% elif notif.notification_type == 'follow' %}fa-user-plus{% endif %}">
+                    </i>
+                </div>
+            </a>
+            
+            <div class="flex-grow text-slate-300">
+                <p class="leading-relaxed">
+                    <a href="{% url 'profile' notif.sender.username %}" class="font-bold text-white hover:text-primary transition-colors">{{ notif.sender.username }}</a> 
+                    {% if notif.notification_type == 'like' %}
+                        liked your <a href="{% url 'post_detail' notif.post.id %}" class="text-primary font-medium hover:underline">post</a>.
+                    {% elif notif.notification_type == 'comment' %}
+                        commented on your <a href="{% url 'post_detail' notif.post.id %}" class="text-primary font-medium hover:underline">post</a>: 
+                        <br><span class="text-slate-400 italic text-sm">"{{ notif.text_preview }}"</span>
+                    {% elif notif.notification_type == 'follow' %}
+                        started following you.
+                    {% endif %}
+                </p>
+                <p class="text-xs text-slate-500 mt-1.5">{{ notif.created_at|timesince }} ago</p>
+            </div>
+            
+            {% if not notif.is_read %}
+            <div class="w-2.5 h-2.5 bg-primary rounded-full shadow-[0_0_8px_#8b5cf6] flex-shrink-0"></div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="bg-dark_card rounded-2xl shadow-lg p-12 text-center border border-dark_border text-slate-500">
+            <i class="fa-regular fa-bell-slash text-5xl mb-4 text-slate-600"></i>
+            <p class="text-lg font-medium text-slate-400">You're all caught up!</p>
+            <p class="text-sm mt-2">No new notifications.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

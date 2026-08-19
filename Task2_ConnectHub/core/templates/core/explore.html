@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex items-center gap-3 mb-6">
+        <i class="fa-solid fa-compass text-3xl text-primary"></i>
+        <h2 class="text-3xl font-black text-white">Explore</h2>
+    </div>
+
+    <!-- Masonry-like Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
+        {% for post in posts %}
+        <a href="{% url 'post_detail' post.id %}" class="relative group block bg-dark_card rounded-xl overflow-hidden aspect-square border border-dark_border hover:border-primary transition-colors">
+            {% if post.image %}
+            <img src="{{ post.image.url }}" class="w-full h-full object-cover">
+            {% elif post.video %}
+            <video src="{{ post.video.url }}" class="w-full h-full object-cover"></video>
+            <div class="absolute top-2 right-2 text-white bg-black/50 rounded-full w-8 h-8 flex items-center justify-center">
+                <i class="fa-solid fa-video text-xs"></i>
+            </div>
+            {% else %}
+            <div class="w-full h-full flex items-center justify-center p-4 text-center bg-dark_bg">
+                <p class="text-slate-300 font-medium line-clamp-4">{{ post.formatted_content }}</p>
+            </div>
+            {% endif %}
+            
+            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-6 text-white font-bold">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-heart"></i> {{ post.likes.count }}</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-comment"></i> {{ post.comments.count }}</span>
+            </div>
+        </a>
+        {% empty %}
+        <div class="col-span-full py-20 text-center text-slate-500">
+            <i class="fa-solid fa-earth-americas text-6xl mb-4 text-slate-600"></i>
+            <h3 class="text-xl font-bold text-slate-400">Nothing to explore right now</h3>
+            <p>Wait for other users to make public posts.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

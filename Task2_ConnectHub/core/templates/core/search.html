@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div class="flex items-center gap-3 mb-6 border-b border-dark_border pb-4">
+        <i class="fa-solid fa-magnifying-glass text-2xl text-primary"></i>
+        <h2 class="text-2xl font-bold text-white">Search Results for "<span class="text-primary">{{ query }}</span>"</h2>
+    </div>
+    
+    <div class="space-y-4">
+        {% for u in users %}
+        <div class="bg-dark_card rounded-2xl shadow-lg p-5 border border-dark_border flex items-center justify-between hover:border-slate-600 transition-colors">
+            <a href="{% url 'profile' u.username %}" class="flex items-center gap-4 group">
+                <div class="w-14 h-14 bg-gradient-to-r from-primary to-pink-500 text-white rounded-full flex items-center justify-center text-xl font-bold group-hover:scale-105 transition-transform shadow-md">
+                    {{ u.username|make_list|first|upper }}
+                </div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-primary transition-colors text-lg">{{ u.username }}</h4>
+                    <p class="text-sm text-slate-400">{{ u.profile.bio|truncatechars:50|default:"No bio yet." }}</p>
+                </div>
+            </a>
+            <a href="{% url 'profile' u.username %}" class="bg-dark_bg hover:bg-slate-800 border border-dark_border text-white font-bold px-6 py-2 rounded-full text-sm transition-all shadow-md">View Profile</a>
+        </div>
+        {% empty %}
+        <div class="bg-dark_card rounded-2xl shadow-lg p-12 text-center border border-dark_border">
+            <i class="fa-solid fa-user-astronaut text-5xl mb-4 text-slate-600"></i>
+            <p class="text-lg font-medium text-slate-400">No users found matching "{{ query }}".</p>
+            <p class="text-sm text-slate-500 mt-2">Try searching for a different username.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
