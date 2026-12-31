@@ -12,6 +12,8 @@ This repository contains the tasks completed during my **Full Stack Development 
 
 `Task1_Ecommerce` — Aura, a Django e-commerce platform with cart, checkout and store manager dashboard.
 
+Standalone repository: https://github.com/sumaira0320/Aura
+
 ### Task 2 — ConnectHub
 
 `Task2_ConnectHub` — ConnectHub, a full-stack web application built during the CodeAlpha Full Stack Development internship.
@@ -27,5 +29,7 @@ This repository contains the tasks completed during my **Full Stack Development 
 ## Author
 
 **Sumaira Ghazal**
+
+💻 GitHub: https://github.com/sumaira0320
 
 📫 LinkedIn: https://www.linkedin.com/in/sumaira-ghazal-b05b15407
